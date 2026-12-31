@@ -37,7 +37,20 @@ All 20 shoppers arrive at the same moment, so each wait includes time in the que
 
 ### 20 shoppers through the endpoint
 
-Not run on the GPU yet.
+20 stock questions sent at the same moment, with the code in commit `e6e0505`. There is one row per shopper in [`results/20_shoppers.csv`](results/20_shoppers.csv).
+
+| | |
+|---|---|
+| Answered | 20 of 20 |
+| Replies that match the catalog | 20 of 20 |
+| Total time | 2.31 s |
+| Average wait | 2.09 s |
+| Worst wait | 2.28 s |
+| Longest prompt + reply | 339 tokens, under the 512 limit |
+
+**What the first run caught.** With an instruction-only prompt, the model contradicted the stock fact in some replies, such as saying an item in stock was not available. `reply_agrees` flagged them. Adding one made-up example per status to the prompt fixed these 20.
+
+**A wider check.** Because the prompt was adjusted after seeing those 20, all 500 stock questions in the replay were also sent at once: 494 replies passed the check, 5 were flagged and 1 request failed. The 5 flagged replies are all about sold-out items. One T4 took 41 s to clear that burst, with a worst wait of 39 s.
 
 ## How to run it
 
@@ -68,6 +81,7 @@ pytest
 
 - The endpoint only answers stock questions. Sizing, shipping and returns are not covered.
 - `reply_agrees` looks for key phrases, so an unusual wording can be marked as a mismatch.
+- A reply that fails the check is reported, but still returned to the shopper.
 - The catalog is loaded from a file when the app starts, not looked up live.
 
 ## Files
