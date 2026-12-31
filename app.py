@@ -12,9 +12,19 @@ MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
 MAX_REPLY_TOKENS = 80
 SYSTEM_PROMPT = (
     "You write replies for an online clothing store. "
-    "Rewrite the stock status as a friendly reply to the shopper, in one or two short sentences. "
-    "Keep the status exactly as given and add no other facts. Write dates as YYYY-MM-DD."
+    "Each message has a shopper's question and the verified stock status. "
+    "Tell the shopper that status in one or two short, friendly sentences. "
+    "The status is always right: never contradict it and never add other facts."
 )
+# One made-up example per status. A small model follows examples better than rules.
+EXAMPLES = [
+    ("Do you have this in S?", "IN STOCK. Birch Rain Hat in size S is in stock.",
+     "Yes, the Birch Rain Hat in size S is in stock!"),
+    ("Is the L in stock right now?", "SOLD OUT. Birch Rain Hat in size L is sold out. It is expected back on 2030-03-05.",
+     "Sorry, the Birch Rain Hat in size L is sold out. We expect it back on 2030-03-05."),
+    ("Will the M be back soon?", "NOT CONFIRMED. We could not confirm whether Birch Rain Hat in size M is available in this shop.",
+     "Sorry, I could not confirm whether the Birch Rain Hat in size M is available in this shop."),
+]
 
 catalog = Catalog(os.environ.get("CATALOG_PATH", "Product Stock Catalog.csv"))
 llm = AsyncOpenAI(
@@ -46,12 +56,25 @@ class ChatResponse(BaseModel):
 def describe(fact, size):
     item = f"{fact.product or 'this item'} in size {size}"
     if fact.decision == IN_STOCK:
-        return f"{item} is in stock."
+        return f"IN STOCK. {item} is in stock."
     if fact.decision == SOLD_OUT:
         if fact.restock_date:
-            return f"{item} is sold out. It is expected back on {fact.restock_date}."
-        return f"{item} is sold out. There is no restock date yet."
-    return f"We could not confirm whether {item} is available in this shop."
+            return f"SOLD OUT. {item} is sold out. It is expected back on {fact.restock_date}."
+        return f"SOLD OUT. {item} is sold out. There is no restock date yet."
+    return f"NOT CONFIRMED. We could not confirm whether {item} is available in this shop."
+
+
+def user_message(question, status):
+    return f"Shopper: {question}\nVerified status: {status}"
+
+
+def build_messages(question, status):
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    for example_question, example_status, example_reply in EXAMPLES:
+        messages.append({"role": "user", "content": user_message(example_question, example_status)})
+        messages.append({"role": "assistant", "content": example_reply})
+    messages.append({"role": "user", "content": user_message(question, status)})
+    return messages
 
 
 @app.post("/chat")
@@ -61,10 +84,7 @@ async def chat(request: ChatRequest) -> ChatResponse:
         # While this waits, other shoppers' questions reach vLLM, which batches them.
         completion = await llm.chat.completions.create(
             model=MODEL,
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": f"Shopper: {request.question}\nStock status: {describe(fact, request.size)}"},
-            ],
+            messages=build_messages(request.question, describe(fact, request.size)),
             temperature=0,
             seed=0,
             max_tokens=MAX_REPLY_TOKENS,

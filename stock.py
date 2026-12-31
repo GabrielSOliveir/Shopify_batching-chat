@@ -4,6 +4,7 @@ import csv
 import re
 from collections import defaultdict
 from dataclasses import dataclass
+from datetime import datetime
 
 IN_STOCK, SOLD_OUT, NOT_FOUND = "in stock", "sold out", "not found"
 
@@ -45,8 +46,9 @@ class Catalog:
 
 # Checked in this order: "not in stock" must not be read as "in stock".
 _REPLY_PATTERNS = [
-    (NOT_FOUND, r"(can(?:no|')t|could(?: not|n't)|unable to|not able to) (?:\w+ )?(confirm|find|verify|check)"),
-    (SOLD_OUT, r"sold out|out of stock|(?:not|n't|no longer)(?: \w+)? (?:in stock|available|have)|unavailable"),
+    (NOT_FOUND, r"(can(?:no|')t|could(?: not|n't)|unable to|not able to) (?:\w+ )?(confirm|find|verify|check)"
+                r"|n't have any information"),
+    (SOLD_OUT, r"sold out|\bout of\b|(?:not|n't|no longer)(?: \w+)? (?:in stock|available|have|carry)|unavailable"),
     (IN_STOCK, r"in stock|available|we have|we do have"),
 ]
 
@@ -60,7 +62,18 @@ def read_decision(reply):
     return None
 
 
+def read_dates(reply):
+    """Return the dates in a reply, written as 2026-11-18 or November 18, 2026."""
+    dates = re.findall(r"\d{4}-\d{2}-\d{2}", reply)
+    for text in re.findall(r"[A-Z][a-z]+ \d{1,2}, \d{4}", reply):
+        try:
+            dates.append(datetime.strptime(text, "%B %d, %Y").date().isoformat())
+        except ValueError:
+            pass
+    return dates
+
+
 def reply_agrees(reply, fact):
     """True if the reply states the same status and no date other than the real one."""
-    dates = re.findall(r"\d{4}-\d{2}-\d{2}", reply)
+    dates = read_dates(reply)
     return read_decision(reply) == fact.decision and all(d == fact.restock_date for d in dates)

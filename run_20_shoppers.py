@@ -1,4 +1,4 @@
-"""Send 20 stock questions to /chat at the same time and save one row per shopper."""
+"""Send stock questions (20 by default) to /chat at the same time and save one row per shopper."""
 
 import argparse
 import asyncio
@@ -8,7 +8,6 @@ from pathlib import Path
 
 import httpx
 
-SHOPPERS = 20
 COLUMNS = [
     "question_id", "sku", "size", "shop",
     "decision", "units_in_stock", "restock_date",
@@ -17,12 +16,12 @@ COLUMNS = [
 ]
 
 
-def load_questions(path):
+def load_questions(path, shoppers):
     with open(path, newline="", encoding="utf-8-sig") as f:
         rows = [r for r in csv.DictReader(f) if r["needs_stock_lookup"] == "True"]
-    if len(rows) < SHOPPERS:
-        raise SystemExit(f"Need {SHOPPERS} stock questions, found {len(rows)}.")
-    return rows[:SHOPPERS]
+    if len(rows) < shoppers:
+        raise SystemExit(f"Need {shoppers} stock questions, found {len(rows)}.")
+    return rows[:shoppers]
 
 
 async def ask(client, url, question):
@@ -57,11 +56,12 @@ async def run(url, questions):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("replay_csv")
+    parser.add_argument("--shoppers", type=int, default=20)
     parser.add_argument("--url", default="http://127.0.0.1:8010/chat")
     parser.add_argument("--out", default="results/20_shoppers.csv")
     args = parser.parse_args()
 
-    rows, total = asyncio.run(run(args.url, load_questions(args.replay_csv)))
+    rows, total = asyncio.run(run(args.url, load_questions(args.replay_csv, args.shoppers)))
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     with open(args.out, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, COLUMNS)

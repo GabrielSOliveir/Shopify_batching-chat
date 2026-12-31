@@ -49,6 +49,10 @@ def test_code_decides_the_fact(sku, size, shop, expected):
     ("We couldn\u2019t confirm if it is available.", StockFact(NOT_FOUND), True),
     ("Yes, it is available.", StockFact(SOLD_OUT), False),
     ("Thanks for asking!", StockFact(IN_STOCK), False),
+    ("We're currently out of hats in M.", StockFact(SOLD_OUT), True),
+    ("Sold out until January 15, 2030.", StockFact(SOLD_OUT, restock_date="2030-01-15"), True),
+    ("Sold out until January 16, 2030.", StockFact(SOLD_OUT, restock_date="2030-01-15"), False),
+    ("We don't currently carry that size.", StockFact(NOT_FOUND), False),
 ])
 def test_reply_check(reply, fact, agrees):
     assert reply_agrees(reply, fact) is agrees
@@ -66,7 +70,7 @@ class FakeModel:
         self.peak = max(self.peak, self.running)
         await asyncio.sleep(0.05)
         self.running -= 1
-        status = messages[-1]["content"].split("Stock status: ")[1]
+        status = messages[-1]["content"].split("Verified status: ")[1]
         return SimpleNamespace(
             choices=[SimpleNamespace(message=SimpleNamespace(content=status))],
             usage=SimpleNamespace(prompt_tokens=100, completion_tokens=20),
