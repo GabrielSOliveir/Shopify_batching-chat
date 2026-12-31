@@ -1,21 +1,21 @@
-question_id,sku,size,shop,decision,units_in_stock,restock_date,reply,reply_agrees,wait_seconds,prompt_tokens,reply_tokens,status
-Q-00104,SKU-1276,S,lumen-activewear.myshopify.com,in stock,101,,"Yes, the Lumen Run Short in size S is in stock.",True,2.05,289,15,ok
-Q-00109,SKU-1341,M,northpeak-outfitters.myshopify.com,not found,,,"I'm sorry, but we couldn't confirm if the Northpeak Down Parka in size M is currently in stock at our store.",True,2.23,300,28,ok
-Q-00118,SKU-1700,S,northpeak-outfitters.myshopify.com,in stock,76,,"Yes, the Tidewater One-Piece Swimsuit in size S is in stock!",True,2.11,294,20,ok
-Q-00120,SKU-1203,M,tidewater-swim.myshopify.com,in stock,70,,The Pine Quilted Overshirt in size M is currently in stock.,True,2.06,292,17,ok
-Q-00123,SKU-1896,M,harbor-and-pine.myshopify.com,in stock,122,,The Selvedge Slim Jean in size M is currently in stock.,True,2.01,291,15,ok
-Q-00135,SKU-1548,XXL,harbor-and-pine.myshopify.com,not found,,,"Sorry, I couldn't find information about the Harbor Rain Shell in size XXL being available at our store.",True,2.13,299,23,ok
-Q-00139,SKU-1867,XL,northpeak-outfitters.myshopify.com,not found,,,"I'm sorry, but we couldn't confirm if the Cobalt High-Top in size XL is available in our inventory.",True,2.21,299,26,ok
-Q-00143,SKU-1210,L,ember-knitworks.myshopify.com,not found,,,"I'm sorry, but we couldn't confirm if the Saltmarsh Relaxed Jean in size L is currently in stock at our store.",True,2.25,300,28,ok
-Q-00145,SKU-1106,L,harbor-and-pine.myshopify.com,in stock,206,,"Yes, the Ember Merino Beanie in size L is in stock!",True,2.0,290,16,ok
-Q-00147,SKU-1745,L,fernway-kids.myshopify.com,in stock,84,,"Yes, the Fernway Snow Bib in size L is in stock!",True,1.95,289,15,ok
-Q-00149,SKU-1162,L,saltmarsh-denim.myshopify.com,in stock,65,,"Yes, the Tidewater Board Short in size L is in stock!",True,2.0,290,16,ok
-Q-00150,SKU-1698,M,ember-knitworks.myshopify.com,in stock,258,,The Lumen Seamless Legging in size M is currently in stock.,True,2.0,290,15,ok
-Q-00151,SKU-1397,M,harbor-and-pine.myshopify.com,in stock,114,,The Saltmarsh Relaxed Jean in size M is currently in stock.,True,2.0,290,15,ok
-Q-00153,SKU-1043,One Size,lumen-activewear.myshopify.com,not found,,,"I'm sorry, but we couldn't confirm if there are any Harbor Rain Shell in size One Size left before Black Friday.",True,2.18,299,26,ok
-Q-00158,SKU-1803,L,tidewater-swim.myshopify.com,sold out,0,2026-11-18,"The Fernway Snow Bib in size L is currently sold out. It will be back in stock by November 18, 2026.",True,2.28,307,32,ok
-Q-00161,SKU-1100,M,fernway-kids.myshopify.com,sold out,0,,The Selvedge Slim Jean in size M is sold out. There is no restock date yet.,True,2.13,298,22,ok
-Q-00163,SKU-1866,XL,saltmarsh-denim.myshopify.com,in stock,15,,The Harbor Canvas Tote in size XL is in stock!,True,1.97,290,13,ok
-Q-00167,SKU-1671,M,saltmarsh-denim.myshopify.com,in stock,25,,The Fernway Snow Bib in size M is still in stock before Black Friday!,True,2.03,289,17,ok
-Q-00175,SKU-1137,XL,harbor-and-pine.myshopify.com,in stock,122,,"Yes, the Northpeak Down Parka in size XL is in stock!",True,2.02,290,16,ok
-Q-00176,SKU-1849,M,harbor-and-pine.myshopify.com,not found,,,"I'm sorry, but we couldn't confirm if the Harbor Canvas Tote in size M is available at our store.",True,2.16,298,25,ok
+question_id,sku,size,shop,decision,units_in_stock,restock_date,reply,reply_source,model_reply,reply_agrees,wait_seconds,prompt_tokens,reply_tokens,status
+Q-00104,SKU-1276,S,lumen-activewear.myshopify.com,in stock,101,,"Yes, the Lumen Run Short in size S is in stock.",model,"Yes, the Lumen Run Short in size S is in stock.",True,2.13,289,15,ok
+Q-00109,SKU-1341,M,northpeak-outfitters.myshopify.com,not found,,,"I'm sorry, but we couldn't confirm if the Northpeak Down Parka in size M is currently in stock at our store.",model,"I'm sorry, but we couldn't confirm if the Northpeak Down Parka in size M is currently in stock at our store.",True,2.33,300,28,ok
+Q-00118,SKU-1700,S,northpeak-outfitters.myshopify.com,in stock,76,,"Yes, the Tidewater One-Piece Swimsuit in size S is in stock!",model,"Yes, the Tidewater One-Piece Swimsuit in size S is in stock!",True,2.24,294,20,ok
+Q-00120,SKU-1203,M,tidewater-swim.myshopify.com,in stock,70,,The Pine Quilted Overshirt in size M is currently in stock.,model,The Pine Quilted Overshirt in size M is currently in stock.,True,2.19,292,17,ok
+Q-00123,SKU-1896,M,harbor-and-pine.myshopify.com,in stock,122,,The Selvedge Slim Jean in size M is currently in stock.,model,The Selvedge Slim Jean in size M is currently in stock.,True,2.12,291,15,ok
+Q-00135,SKU-1548,XXL,harbor-and-pine.myshopify.com,not found,,,"Sorry, I couldn't find information about the Harbor Rain Shell in size XXL being available at our store.",model,"Sorry, I couldn't find information about the Harbor Rain Shell in size XXL being available at our store.",True,2.26,299,23,ok
+Q-00139,SKU-1867,XL,northpeak-outfitters.myshopify.com,not found,,,"I'm sorry, but we couldn't confirm if the Cobalt High-Top in size XL is available in our inventory.",model,"I'm sorry, but we couldn't confirm if the Cobalt High-Top in size XL is available in our inventory.",True,2.31,299,26,ok
+Q-00143,SKU-1210,L,ember-knitworks.myshopify.com,not found,,,"I'm sorry, but we couldn't confirm if the Saltmarsh Relaxed Jean in size L is currently in stock at our store.",model,"I'm sorry, but we couldn't confirm if the Saltmarsh Relaxed Jean in size L is currently in stock at our store.",True,2.36,300,28,ok
+Q-00145,SKU-1106,L,harbor-and-pine.myshopify.com,in stock,206,,"Yes, the Ember Merino Beanie in size L is in stock!",model,"Yes, the Ember Merino Beanie in size L is in stock!",True,2.14,290,16,ok
+Q-00147,SKU-1745,L,fernway-kids.myshopify.com,in stock,84,,"Yes, the Fernway Snow Bib in size L is in stock!",model,"Yes, the Fernway Snow Bib in size L is in stock!",True,2.14,289,15,ok
+Q-00149,SKU-1162,L,saltmarsh-denim.myshopify.com,in stock,65,,"Yes, the Tidewater Board Short in size L is in stock!",model,"Yes, the Tidewater Board Short in size L is in stock!",True,2.15,290,16,ok
+Q-00150,SKU-1698,M,ember-knitworks.myshopify.com,in stock,258,,The Lumen Seamless Legging in size M is currently in stock.,model,The Lumen Seamless Legging in size M is currently in stock.,True,2.12,290,15,ok
+Q-00151,SKU-1397,M,harbor-and-pine.myshopify.com,in stock,114,,The Saltmarsh Relaxed Jean in size M is currently in stock.,model,The Saltmarsh Relaxed Jean in size M is currently in stock.,True,2.14,290,15,ok
+Q-00153,SKU-1043,One Size,lumen-activewear.myshopify.com,not found,,,"I'm sorry, but we couldn't confirm if there are any Harbor Rain Shell in size One Size left before Black Friday.",model,"I'm sorry, but we couldn't confirm if there are any Harbor Rain Shell in size One Size left before Black Friday.",True,2.33,299,26,ok
+Q-00158,SKU-1803,L,tidewater-swim.myshopify.com,sold out,0,2026-11-18,"The Fernway Snow Bib in size L is currently sold out. It will be back in stock by November 18, 2026.",model,"The Fernway Snow Bib in size L is currently sold out. It will be back in stock by November 18, 2026.",True,2.42,307,32,ok
+Q-00161,SKU-1100,M,fernway-kids.myshopify.com,sold out,0,,The Selvedge Slim Jean in size M is sold out. There is no restock date yet.,model,The Selvedge Slim Jean in size M is sold out. There is no restock date yet.,True,2.27,298,22,ok
+Q-00163,SKU-1866,XL,saltmarsh-denim.myshopify.com,in stock,15,,The Harbor Canvas Tote in size XL is in stock!,model,The Harbor Canvas Tote in size XL is in stock!,True,2.12,290,13,ok
+Q-00167,SKU-1671,M,saltmarsh-denim.myshopify.com,in stock,25,,The Fernway Snow Bib in size M is still in stock before Black Friday!,model,The Fernway Snow Bib in size M is still in stock before Black Friday!,True,2.17,289,17,ok
+Q-00175,SKU-1137,XL,harbor-and-pine.myshopify.com,in stock,122,,"Yes, the Northpeak Down Parka in size XL is in stock!",model,"Yes, the Northpeak Down Parka in size XL is in stock!",True,2.12,290,16,ok
+Q-00176,SKU-1849,M,harbor-and-pine.myshopify.com,not found,,,"I'm sorry, but we couldn't confirm if the Harbor Canvas Tote in size M is available at our store.",model,"I'm sorry, but we couldn't confirm if the Harbor Canvas Tote in size M is available at our store.",True,2.29,298,25,ok

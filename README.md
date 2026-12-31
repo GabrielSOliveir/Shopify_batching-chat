@@ -11,7 +11,7 @@ A chatbot that answers one question at a time makes every shopper wait for the w
 1. A shopper's question arrives at `POST /chat` with the SKU, size and shop.
 2. **The code decides the stock fact**: it looks for the same product in the requested size, in that shop, and returns *in stock*, *sold out* (with the restock date, if there is one) or *not found*.
 3. **Qwen only writes the sentence.** Its prompt has the question and that one fact.
-4. The code checks whether the reply states the same fact, and reports it as `reply_agrees`.
+4. The code checks whether the reply states the same fact. If it does not, the shopper gets a fixed sentence written by the code instead.
 
 The endpoint is async, so it sends each question to vLLM without waiting for the previous reply. vLLM batches them as they arrive.
 
@@ -37,20 +37,24 @@ All 20 shoppers arrive at the same moment, so each wait includes time in the que
 
 ### 20 shoppers through the endpoint
 
-20 stock questions sent at the same moment, with the code in commit `e6e0505`. There is one row per shopper in [`results/20_shoppers.csv`](results/20_shoppers.csv).
+20 stock questions sent at the same moment, with the code in commit `03cfd79`. There is one row per shopper in [`results/20_shoppers.csv`](results/20_shoppers.csv).
 
 | | |
 |---|---|
 | Answered | 20 of 20 |
-| Replies that match the catalog | 20 of 20 |
-| Total time | 2.31 s |
-| Average wait | 2.09 s |
-| Worst wait | 2.28 s |
+| Model replies that match the catalog | 20 of 20, so no reply had to be replaced |
+| Total time | 2.45 s |
+| Average wait | 2.22 s |
+| Worst wait | 2.42 s |
 | Longest prompt + reply | 339 tokens, under the 512 limit |
 
 **What the first run caught.** With an instruction-only prompt, the model contradicted the stock fact in some replies, such as saying an item in stock was not available. `reply_agrees` flagged them. Adding one made-up example per status to the prompt fixed these 20.
 
-**A wider check.** Because the prompt was adjusted after seeing those 20, all 500 stock questions in the replay were also sent at once: 494 replies passed the check, 5 were flagged and 1 request failed. The 5 flagged replies are all about sold-out items. One T4 took 41 s to clear that burst, with a worst wait of 39 s.
+**A wider check.** Because the prompt was adjusted after seeing those 20, all 500 stock questions in the replay were also sent at once. All 500 were answered. The model's reply passed the check in 495, and the other 5 were replaced by a fixed sentence. For example, the model wrote "No more M sizes are available until after Black Friday" for an item due back on 2026-11-04, and the shopper got "Sorry, the Cobalt Trail Runner in size M is sold out. It should be back in stock on 2026-11-04."
+
+One T4 took 38 s to clear that burst of 500, with a worst wait of 36 s.
+
+In the results file, `reply` is what the shopper reads, `model_reply` is what the model wrote, and `reply_source` says which of the two wrote the final reply.
 
 ## How to run it
 
@@ -80,8 +84,7 @@ pytest
 ## Limits
 
 - The endpoint only answers stock questions. Sizing, shipping and returns are not covered.
-- `reply_agrees` looks for key phrases, so an unusual wording can be marked as a mismatch.
-- A reply that fails the check is reported, but still returned to the shopper.
+- The check looks for key phrases. A correct reply in unusual words can be replaced, and a wrong one in unusual words could get through.
 - The catalog is loaded from a file when the app starts, not looked up live.
 
 ## Files
