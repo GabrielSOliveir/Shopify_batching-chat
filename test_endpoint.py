@@ -98,3 +98,35 @@ def test_20_shoppers_at_once_match_the_catalog(monkeypatch):
         fact = endpoint.catalog.look_up("A1", size, "one.example")
         assert (body["decision"], body["units_in_stock"], body["restock_date"]) == (fact.decision, fact.units, fact.restock_date)
         assert body["reply_agrees"]
+        assert body["reply_source"] == "model"
+
+
+@pytest.mark.parametrize("fact,expected", [
+    (StockFact(IN_STOCK, "Wool Hat", 5), "Yes, we have the Wool Hat in size M in stock."),
+    (StockFact(SOLD_OUT, "Wool Hat", 0, "2030-01-15"),
+     "Sorry, the Wool Hat in size M is sold out. It should be back in stock on 2030-01-15."),
+    (StockFact(SOLD_OUT, "Wool Hat", 0),
+     "Sorry, the Wool Hat in size M is sold out, and we don't have a restock date yet."),
+    (StockFact(NOT_FOUND, "Wool Hat"), "I couldn't confirm size M for the Wool Hat right now."),
+    (StockFact(NOT_FOUND), "I couldn't confirm size M for this item right now."),
+])
+def test_fixed_replies_pass_the_same_check(fact, expected):
+    reply = endpoint.fixed_reply(fact, "M")
+    assert reply == expected
+    assert reply_agrees(reply, fact)
+
+
+def test_wrong_model_reply_never_reaches_the_shopper(monkeypatch):
+    class WrongModel(FakeModel):
+        async def create(self, messages, **kwargs):
+            completion = await super().create(messages, **kwargs)
+            completion.choices[0].message.content = "Sorry, that is sold out."
+            return completion
+
+    monkeypatch.setattr(endpoint, "llm", WrongModel())
+    request = endpoint.ChatRequest(question="In stock?", sku="A1", size="S", shop="one.example")
+    response = asyncio.run(endpoint.chat(request))
+    assert response.reply == "Yes, we have the Wool Hat in size S in stock."
+    assert response.reply_source == "code"
+    assert response.model_reply == "Sorry, that is sold out."
+    assert not response.reply_agrees

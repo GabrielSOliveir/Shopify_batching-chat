@@ -1,4 +1,7 @@
-"""POST /chat: the code decides the stock fact, Qwen only writes the sentence."""
+"""POST /chat: the code decides the stock fact, Qwen only writes the sentence.
+
+If Qwen's sentence does not match the fact, the shopper gets a fixed one instead.
+"""
 
 import os
 
@@ -44,11 +47,13 @@ class ChatRequest(BaseModel):
 
 
 class ChatResponse(BaseModel):
-    reply: str
+    reply: str  # what the shopper reads
+    reply_source: str  # "model", or "code" when the model's reply was replaced
+    model_reply: str
     decision: str
     units_in_stock: int | None
     restock_date: str | None
-    reply_agrees: bool
+    reply_agrees: bool  # whether the model's reply matches the decision
     prompt_tokens: int
     reply_tokens: int
 
@@ -62,6 +67,18 @@ def describe(fact, size):
             return f"SOLD OUT. {item} is sold out. It is expected back on {fact.restock_date}."
         return f"SOLD OUT. {item} is sold out. There is no restock date yet."
     return f"NOT CONFIRMED. We could not confirm whether {item} is available in this shop."
+
+
+def fixed_reply(fact, size):
+    """The sentence sent when the model's reply does not match the fact."""
+    item = f"the {fact.product}" if fact.product else "this item"
+    if fact.decision == IN_STOCK:
+        return f"Yes, we have {item} in size {size} in stock."
+    if fact.decision == SOLD_OUT:
+        if fact.restock_date:
+            return f"Sorry, {item} in size {size} is sold out. It should be back in stock on {fact.restock_date}."
+        return f"Sorry, {item} in size {size} is sold out, and we don't have a restock date yet."
+    return f"I couldn't confirm size {size} for {item} right now."
 
 
 def user_message(question, status):
@@ -91,13 +108,16 @@ async def chat(request: ChatRequest) -> ChatResponse:
         )
     except OpenAIError as error:
         raise HTTPException(502, "The model server did not answer.") from error
-    reply = completion.choices[0].message.content.strip()
+    model_reply = completion.choices[0].message.content.strip()
+    agrees = reply_agrees(model_reply, fact)
     return ChatResponse(
-        reply=reply,
+        reply=model_reply if agrees else fixed_reply(fact, request.size),
+        reply_source="model" if agrees else "code",
+        model_reply=model_reply,
         decision=fact.decision,
         units_in_stock=fact.units,
         restock_date=fact.restock_date,
-        reply_agrees=reply_agrees(reply, fact),
+        reply_agrees=agrees,
         prompt_tokens=completion.usage.prompt_tokens,
         reply_tokens=completion.usage.completion_tokens,
     )

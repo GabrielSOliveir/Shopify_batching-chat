@@ -11,7 +11,7 @@ import httpx
 COLUMNS = [
     "question_id", "sku", "size", "shop",
     "decision", "units_in_stock", "restock_date",
-    "reply", "reply_agrees", "wait_seconds",
+    "reply", "reply_source", "model_reply", "reply_agrees", "wait_seconds",
     "prompt_tokens", "reply_tokens", "status",
 ]
 
@@ -70,7 +70,8 @@ def main():
 
     waits = [r["wait_seconds"] for r in rows]
     print(f"Rows: {len(rows)} | ok: {sum(r['status'] == 'ok' for r in rows)}")
-    print(f"Replies that match the catalog decision: {sum(r.get('reply_agrees') is True for r in rows)}/{len(rows)}")
+    print(f"Model replies that match the catalog decision: {sum(r.get('reply_agrees') is True for r in rows)}/{len(rows)}")
+    print(f"Replaced by a fixed sentence: {sum(r.get('reply_source') == 'code' for r in rows)}")
     print(f"Total: {total:.2f} s | average wait: {sum(waits) / len(waits):.2f} s | worst wait: {max(waits):.2f} s")
 
 
