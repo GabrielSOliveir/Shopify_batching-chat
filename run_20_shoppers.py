@@ -57,7 +57,7 @@ async def run(url, questions):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("replay_csv")
-    parser.add_argument("--url", default="http://127.0.0.1:8080/chat")
+    parser.add_argument("--url", default="http://127.0.0.1:8010/chat")
     parser.add_argument("--out", default="results/20_shoppers.csv")
     args = parser.parse_args()
 
