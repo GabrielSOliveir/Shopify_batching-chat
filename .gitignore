@@ -1,0 +1,6 @@
+# Input data is not published. Only the results file is.
+*.csv
+!results/20_shoppers.csv
+*.log
+__pycache__/
+.ipynb_checkpoints/
